@@ -20,6 +20,14 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+app.get('/api/test', (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: '¡Conexión exitosa entre Frontend y Backend en Render!',
+    timestamp: new Date()
+  });
+});
+
 app.get('/api/test-db', async (req, res, next) => {
   try {
     const { rows } = await pool.query('SELECT NOW() AS fecha');
