@@ -12,7 +12,11 @@ export const permissionMiddleware = (permisoRequerido) => {
 
       // Búsqueda de permisos en base de datos con formato modulo.nombre
       const query = `
-        SELECT lower(m.nombre) || '.' || lower(p.nombre) as permiso_slug
+        SELECT 
+          CASE 
+            WHEN p.nombre LIKE '%.%' THEN lower(p.nombre)
+            ELSE lower(m.nombre) || '.' || lower(p.nombre)
+          END as permiso_slug
         FROM public.usuario_permiso up
         INNER JOIN public.permiso p ON p.id = up.id_permiso
         INNER JOIN public.modulo m ON m.id = p.id_modulo

@@ -46,7 +46,13 @@ export const loginService = async (payload) => {
   });
 
   const permisosRaw = await findPermisosByUsuario(user.codigo);
-  const permisos = permisosRaw.map(p => `${p.modulo.toLowerCase()}.${p.nombre.toLowerCase()}`);
+  const permisos = permisosRaw.map(p => {
+    const modulo = p.modulo.toLowerCase();
+    const nombre = p.nombre.toLowerCase();
+    // Si el nombre ya contiene un punto, lo usamos tal cual, si no, lo concatenamos
+    // Si el nombre ya empieza por el nombre del módulo, lo usamos tal cual para evitar duplicados
+    return nombre.includes('.') || nombre.startsWith(`${modulo}.`) ? nombre : `${modulo}.${nombre}`;
+  });
 
   return {
     usuario: {
