@@ -10,29 +10,29 @@ export const permissionMiddleware = (permisoRequerido) => {
         });
       }
 
-      // Búsqueda de permisos en base de datos con formato modulo.nombre
+      // Bypass para administradores
+      if (req.user.rol === 'admin' || req.user.codigo === 'ADM001') {
+        return next();
+      }
+
+      // Búsqueda de permisos en la tabla usuario_permiso
       const query = `
-        SELECT 
-          CASE 
-            WHEN p.nombre LIKE '%.%' THEN lower(p.nombre)
-            ELSE lower(m.nombre) || '.' || lower(p.nombre)
-          END as permiso_slug
+        SELECT p.nombre as permiso_nombre
         FROM public.usuario_permiso up
         INNER JOIN public.permiso p ON p.id = up.id_permiso
-        INNER JOIN public.modulo m ON m.id = p.id_modulo
         WHERE up.codigo_usuario = $1
       `;
+      
       const result = await pool.query(query, [req.user.codigo]);
-      const permisos = result.rows.map((row) => row.permiso_slug);
+      const permisos = result.rows.map((row) => row.permiso_nombre.toLowerCase());
 
-      // Bypass si es admin o si tiene el permiso específico
-      if (req.user.rol === 'admin' || permisos.includes(permisoRequerido)) {
+      if (permisos.includes(permisoRequerido.toLowerCase())) {
         return next();
       }
 
       return res.status(403).json({
         success: false,
-        mensaje: 'No tienes permiso para realizar esta acción'
+        mensaje: `No tienes el permiso requerido: ${permisoRequerido}`
       });
     } catch (error) {
       next(error);

@@ -24,7 +24,8 @@ export const authMiddleware = (req, res, next) => {
 
     req.user = {
       codigo: decoded.codigo,
-      rol: decoded.rol
+      rol: decoded.rol,
+      email: decoded.email
     };
 
     next();

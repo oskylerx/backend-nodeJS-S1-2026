@@ -2,7 +2,8 @@ import { Router } from 'express';
 import {
   getBitacora,
   getBitacoraByUsuario,
-  getBitacoraByModulo
+  getBitacoraByModulo,
+  exportBitacora
 } from './bitacora.controller.js';
 import { authMiddleware } from '../../middlewares/auth.middleware.js';
 import { permissionMiddleware } from '../../middlewares/permission.middleware.js';
@@ -14,6 +15,13 @@ router.get(
   authMiddleware,
   permissionMiddleware('bitacora.ver'),
   getBitacora
+);
+
+router.post(
+  '/export',
+  authMiddleware,
+  permissionMiddleware('bitacora.ver'),
+  exportBitacora
 );
 
 router.get(

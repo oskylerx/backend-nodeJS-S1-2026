@@ -2,12 +2,12 @@ import nodemailer from 'nodemailer';
 import { env } from '../../config/env.js';
 
 const transporter = nodemailer.createTransport({
-  host: 'smtp.gmail.com',
-  port: 587,
+  host: env.smtpHost || 'smtp.gmail.com',
+  port: env.smtpPort || 587,
   secure: false,
   auth: {
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS
+    user: env.smtpUser,
+    pass: env.smtpPass
   }
 });
 
@@ -30,5 +30,30 @@ export const sendRecoveryCodeEmail = async ({ to, nombre, codigo }) => {
     to,
     subject: 'Código de recuperación de contraseña',
     html
+  });
+};
+
+export const sendBitacoraReportEmail = async ({ to, csvContent, fileName }) => {
+  const html = `
+    <div style="font-family: Arial, sans-serif; line-height: 1.5;">
+      <h2>Reporte de Auditoría - Bitácora</h2>
+      <p>Se adjunta el reporte de la bitácora solicitado en formato CSV.</p>
+      <p>Este archivo puede ser abierto directamente en Excel.</p>
+      <br>
+      <p>Saludos,<br>Sistema QuickStore</p>
+    </div>
+  `;
+
+  await transporter.sendMail({
+    from: env.mailFrom,
+    to,
+    subject: `Reporte de Bitácora - ${new Date().toLocaleDateString()}`,
+    html,
+    attachments: [
+      {
+        filename: fileName,
+        content: csvContent
+      }
+    ]
   });
 };

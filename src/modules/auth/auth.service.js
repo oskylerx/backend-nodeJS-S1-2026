@@ -42,7 +42,8 @@ export const loginService = async (payload) => {
 
   const token = generateToken({
     codigo: user.codigo,
-    rol: user.rol
+    rol: user.rol,
+    email: user.email
   });
 
   const permisosRaw = await findPermisosByUsuario(user.codigo);

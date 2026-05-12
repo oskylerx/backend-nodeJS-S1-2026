@@ -7,6 +7,8 @@ import { pool } from './database/pool.js';
 import permisosRoutes from './modules/permisos/permisos.routes.js';
 import bitacoraRoutes from './modules/bitacora/bitacora.routes.js';
 import proveedoresRoutes from './modules/proveedores/proveedores.routes.js';
+import clientesRoutes from './modules/clientes/clientes.routes.js';
+import almacenesRoutes from './modules/almacenes/almacenes.routes.js';
 
 const app = express();
 
@@ -45,6 +47,8 @@ app.use('/api/usuarios', usuariosRoutes);
 app.use('/api/permisos', permisosRoutes);
 app.use('/api/bitacora', bitacoraRoutes);
 app.use('/api/proveedores', proveedoresRoutes);
+app.use('/api/clientes', clientesRoutes);
+app.use('/api/almacenes', almacenesRoutes);
 
 app.use(errorMiddleware);
 

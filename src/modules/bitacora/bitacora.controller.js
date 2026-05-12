@@ -1,16 +1,17 @@
 import {
   getBitacoraService,
   getBitacoraByUsuarioService,
-  getBitacoraByModuloService
+  getBitacoraByModuloService,
+  exportBitacoraService
 } from './bitacora.service.js';
+import { findUserByCodigo } from '../auth/auth.repository.js';
 
 export const getBitacora = async (req, res, next) => {
   try {
-    const registros = await getBitacoraService();
-
-    return res.json({
+    const bitacora = await getBitacoraService();
+    res.json({
       success: true,
-      registros
+      registros: bitacora
     });
   } catch (error) {
     next(error);
@@ -19,12 +20,11 @@ export const getBitacora = async (req, res, next) => {
 
 export const getBitacoraByUsuario = async (req, res, next) => {
   try {
-    const registros = await getBitacoraByUsuarioService(req.params.codigo);
-
-    return res.json({
+    const { codigo } = req.params;
+    const bitacora = await getBitacoraByUsuarioService(codigo);
+    res.json({
       success: true,
-      codigo_usuario: req.params.codigo,
-      registros
+      registros: bitacora
     });
   } catch (error) {
     next(error);
@@ -33,12 +33,39 @@ export const getBitacoraByUsuario = async (req, res, next) => {
 
 export const getBitacoraByModulo = async (req, res, next) => {
   try {
-    const registros = await getBitacoraByModuloService(req.params.modulo);
-
-    return res.json({
+    const { modulo } = req.params;
+    const bitacora = await getBitacoraByModuloService(modulo);
+    res.json({
       success: true,
-      modulo: req.params.modulo,
-      registros
+      registros: bitacora
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const exportBitacora = async (req, res, next) => {
+  try {
+    const filters = req.body.filters || {};
+    let toEmail = req.user.email; // Intento obtener del token
+
+    // Fallback: Si no está en el token, lo buscamos en la base de datos
+    if (!toEmail) {
+      const user = await findUserByCodigo(req.user.codigo);
+      toEmail = user?.email;
+    }
+
+    if (!toEmail) {
+      const error = new Error('Tu usuario no tiene un correo electrónico configurado');
+      error.status = 400;
+      throw error;
+    }
+
+    const result = await exportBitacoraService(filters, toEmail);
+    
+    res.json({
+      success: true,
+      mensaje: result.mensaje
     });
   } catch (error) {
     next(error);

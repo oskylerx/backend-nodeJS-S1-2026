@@ -53,3 +53,33 @@ export const findBitacoraByModulo = async (modulo) => {
   const result = await pool.query(query, [modulo]);
   return result.rows;
 };
+
+export const findBitacoraByFilters = async ({ codigoUsuario, startDate, endDate }) => {
+  let query = `
+    SELECT id, codigo_usuario, modulo, accion, descripcion, ip, fecha
+    FROM public.bitacora
+    WHERE 1=1
+  `;
+  const values = [];
+  let paramCount = 1;
+
+  if (codigoUsuario) {
+    query += ` AND codigo_usuario = $${paramCount++}`;
+    values.push(codigoUsuario);
+  }
+
+  if (startDate) {
+    query += ` AND fecha >= $${paramCount++}`;
+    values.push(startDate);
+  }
+
+  if (endDate) {
+    query += ` AND fecha <= $${paramCount++}`;
+    values.push(endDate);
+  }
+
+  query += ` ORDER BY fecha DESC`;
+
+  const result = await pool.query(query, values);
+  return result.rows;
+};
