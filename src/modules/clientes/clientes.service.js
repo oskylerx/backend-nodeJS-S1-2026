@@ -48,10 +48,10 @@ export const searchClientesService = async (term) => {
 };
 
 export const createClienteService = async (data) => {
-  const { ci, nombre, correo_electronico, telefono, direcciones = [], contactos = [] } = data;
+  const { ci, nombre, correo_electronico, telefono,tipo, direcciones = [], contactos = [] } = data;
 
   // 1. Crear cliente (Datos obligatorios)
-  const nuevoCliente = await insertCliente({ ci, nombre, correo_electronico, telefono });
+  const nuevoCliente = await insertCliente({ ci, nombre, correo_electronico, telefono, tipo });
 
   // 2. Crear direcciones (Solo si hay y si la tabla existe)
   try {

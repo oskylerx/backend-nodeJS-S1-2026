@@ -5,7 +5,7 @@ import { pool } from '../../database/pool.js';
  */
 export const findAllClientes = async () => {
   const query = `
-    SELECT id, ci, nombre, correo_electronico, telefono
+    SELECT id, ci, nombre, correo_electronico, telefono, tipo
     FROM public.cliente
     ORDER BY id DESC
   `;
@@ -15,7 +15,7 @@ export const findAllClientes = async () => {
 
 export const findClienteById = async (id) => {
   const query = `
-    SELECT id, ci, nombre, correo_electronico, telefono
+    SELECT id, ci, nombre, correo_electronico, telefono, tipo
     FROM public.cliente
     WHERE id = $1
     LIMIT 1
@@ -26,7 +26,7 @@ export const findClienteById = async (id) => {
 
 export const searchClientes = async (term) => {
   const query = `
-    SELECT id, ci, nombre, correo_electronico, telefono
+    SELECT id, ci, nombre, correo_electronico, telefono, tipo
     FROM public.cliente
     WHERE (lower(nombre) LIKE $1 OR ci LIKE $1)
     ORDER BY nombre ASC
@@ -35,32 +35,31 @@ export const searchClientes = async (term) => {
   return result.rows;
 };
 
-export const insertCliente = async ({ ci, nombre, correo_electronico, telefono }) => {
+export const insertCliente = async ({ ci, nombre, correo_electronico, telefono, tipo }) => {
   const query = `
-    INSERT INTO public.cliente (ci, nombre, correo_electronico, telefono)
-    VALUES ($1, $2, $3, $4)
-    RETURNING id, ci, nombre, correo_electronico, telefono
+    INSERT INTO public.cliente (ci, nombre, correo_electronico, telefono, tipo)
+    VALUES ($1, $2, $3, $4, $5)
+    RETURNING id, ci, nombre, correo_electronico, telefono, tipo
   `;
-  const values = [ci, nombre, correo_electronico, telefono];
+  const values = [ci, nombre, correo_electronico, telefono, tipo];
   const result = await pool.query(query, values);
   return result.rows[0];
 };
 
-export const updateCliente = async (id, { ci, nombre, correo_electronico, telefono }) => {
+export const updateCliente = async (id, { ci, nombre, correo_electronico, telefono, tipo }) => {
   const query = `
     UPDATE public.cliente
-    SET ci = $2, nombre = $3, correo_electronico = $4, telefono = $5
+    SET ci = $2, nombre = $3, correo_electronico = $4, telefono = $5, tipo= $6
     WHERE id = $1
-    RETURNING id, ci, nombre, correo_electronico, telefono
+    RETURNING id, ci, nombre, correo_electronico, telefono, tipo
   `;
-  const values = [id, ci, nombre, correo_electronico, telefono];
+  const values = [id, ci, nombre, correo_electronico, telefono, tipo];
   const result = await pool.query(query, values);
   return result.rows[0] || null;
 };
 
 export const deleteCliente = async (id) => {
-  // Como no hay columna 'estado', haremos una eliminación física o asumiremos que se maneja de otra forma.
-  // Por ahora, siguiendo el diagrama que pide "Eliminar", usaremos DELETE si no hay columna estado.
+ 
   const query = `
     DELETE FROM public.cliente
     WHERE id = $1

@@ -9,6 +9,7 @@ export const pool = new Pool({
   user: env.dbUser,
   password: env.dbPassword,
   database: env.dbName,
+  ssl: env.dbSsl === 'true' ? { rejectUnauthorized: false } : false
 });
 
 pool.on('connect', () => {
